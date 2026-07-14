@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hair Tryout</title>
+<style>
+  :root {
+    --stage: #b6c1c7;
+    --ink: #14181a;
+    --muted: #7a868c;
+    --line: #e4e8ea;
+    --accent: #14181a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #fff;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+  header .sub { font-size: 13px; color: var(--muted); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    gap: 24px;
+    padding: 24px 28px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* photo list */
+  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .photo-grid button {
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: none;
+    aspect-ratio: 1;
+  }
+  .photo-grid button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-grid button.active { border-color: var(--ink); }
+  .upload-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed #c3ccd1;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .upload-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* comparison stage */
+  .stage {
+    background: var(--stage);
+    border-radius: 14px;
+    padding: 26px;
+    display: flex;
+    justify-content: center;
+  }
+  .compare {
+    position: relative;
+    width: min(520px, 100%);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+    background: #a7b3ba;
+  }
+  .compare.quad { aspect-ratio: 1 / 1; }
+  .compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  #imgBefore { z-index: 2; }
+  .tag {
+    position: absolute;
+    top: 14px;
+    z-index: 4;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35);
+  }
+  .tag-left { left: 16px; }
+  .tag-right { right: 16px; }
+  .divider {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: #fff;
+    z-index: 3;
+    box-shadow: 0 0 8px rgba(0,0,0,.25);
+    cursor: ew-resize;
+  }
+  .handle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px; height: 44px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: ew-resize;
+  }
+  .compare.no-result .divider,
+  .compare.no-result .tag { display: none; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(20,24,26,.45);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: .06em;
+  }
+  .compare.loading .overlay { display: flex; }
+  .spinner {
+    width: 34px; height: 34px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hint { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+  /* history / archive strip */
+  .history { margin-top: 22px; }
+  .history h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .history-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .history-strip:empty::after {
+    content: "Пока пусто — здесь появятся все прошлые генерации для выбранного фото.";
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .history-strip button {
+    flex: 0 0 auto;
+    width: 92px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: center;
+  }
+  .history-strip button img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+    background: #e8ecee;
+  }
+  .history-strip button .cap {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-strip button.active { border-color: var(--ink); }
+  .history-strip button.active .cap { color: var(--ink); }
+
+  /* styles panel: game-style cards with preview thumbnails */
+  .style-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .style-list button {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    padding: 0;
+    overflow: hidden;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .style-list button img,
+  .style-list button .no-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    background: #e8ecee;
+  }
+  .style-list button .no-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 24px;
+  }
+  .style-list button .name {
+    display: block;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .style-list button:hover:not(:disabled) { border-color: var(--ink); }
+  .style-list button.active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .style-list button.done .name::after { content: " ✓"; color: #4caf7d; }
+  .style-list button:disabled { opacity: .5; cursor: default; }
+
+  .tryon-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .tryon-btn:hover:not(:disabled) { opacity: .85; }
+  .tryon-btn:disabled { opacity: .35; cursor: default; }
+
+  .res-toggle { margin-top: 18px; display: flex; gap: 6px; }
+  .res-toggle button {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .res-toggle button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .toast {
+    position: fixed;
+    bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    background: #c0392b;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    max-width: 80vw;
+    display: none;
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hair Tryout</h1>
+  <span class="sub">nano_banana_pro · Higgsfield</span>
+</header>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Фото</h2>
+    <div class="photo-grid" id="photoGrid"></div>
+    <button class="upload-btn" id="uploadBtn">+ Загрузить своё</button>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+  </aside>
+
+  <main>
+    <div class="stage">
+      <div class="compare no-result" id="compare">
+        <img id="imgAfter" alt="">
+        <img id="imgBefore" alt="">
+        <span class="tag tag-left">BEFORE</span>
+        <span class="tag tag-right">PROJECTION</span>
+        <div class="divider" id="divider"><div class="handle">◂ ▸</div></div>
+        <div class="overlay"><div class="spinner"></div><span id="overlayText">Генерация…</span></div>
+      </div>
+    </div>
+    <p class="hint" id="hint">Выбери фото слева, причёску справа и нажми «Примерить причёску».</p>
+    <section class="history">
+      <h2>История генераций</h2>
+      <div class="history-strip" id="historyStrip"></div>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h2>Причёски</h2>
+    <div class="style-list" id="styleList"></div>
+    <button class="tryon-btn" id="tryBtn" disabled>Примерить причёску</button>
+    <div class="res-toggle" id="modeToggle">
+      <button data-mode="single" class="active">1 ракурс</button>
+      <button data-mode="quad">4 ракурса</button>
+    </div>
+    <div class="res-toggle" id="resToggle">
+      <button data-res="1k" class="active">1K</button>
+      <button data-res="2k">2K</button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  photo: null,
+  style: null,
+  resolution: '1k',
+  mode: 'single', // 'single' | 'quad' (front/left/right/back grid)
+  busy: false,
+  cache: {},      // `${photo}|${style}|${res}|${mode}` -> {result, base} (mirrors server archive)
+  history: [],    // archive records for the current photo, newest first
+  styleLabels: {},
+  pos: 50,
+};
+
+const $ = (id) => document.getElementById(id);
+const compare = $('compare');
+const imgBefore = $('imgBefore');
+const imgAfter = $('imgAfter');
+const divider = $('divider');
+
+// --- slider ---------------------------------------------------------------
+function setPos(pct) {
+  state.pos = Math.max(2, Math.min(98, pct));
+  divider.style.left = state.pos + '%';
+  imgBefore.style.clipPath = `inset(0 ${100 - state.pos}% 0 0)`;
+}
+setPos(50);
+
+let dragging = false;
+compare.addEventListener('pointerdown', (e) => {
+  if (compare.classList.contains('no-result')) return;
+  dragging = true;
+  compare.setPointerCapture(e.pointerId);
+  onDrag(e);
+});
+compare.addEventListener('pointermove', (e) => dragging && onDrag(e));
+compare.addEventListener('pointerup', () => (dragging = false));
+function onDrag(e) {
+  const r = compare.getBoundingClientRect();
+  setPos(((e.clientX - r.left) / r.width) * 100);
+}
+
+// --- rendering --------------------------------------------------------------
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => (t.style.display = 'none'), 6000);
+}
+
+function selectPhoto(photo) {
+  state.photo = photo;
+  document.querySelectorAll('#photoGrid button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.photo === photo));
+  imgBefore.src = '/' + photo;
+  loadHistory();
+}
+
+async function loadHistory() {
+  try {
+    const resp = await fetch('/api/history?photo=' + encodeURIComponent(state.photo));
+    state.history = await resp.json();
+  } catch {
+    state.history = [];
+  }
+  // newest record per key wins; older ones stay visible in the strip
+  for (const r of [...state.history].reverse()) {
+    state.cache[`${r.photo}|${r.style}|${r.resolution}|${r.mode || 'single'}`] =
+      { result: r.result, base: r.base || null };
+  }
+  renderHistory();
+  refreshResult();
+  markDoneStyles();
+  updateTryBtn();
+}
+
+function renderHistory() {
+  const strip = $('historyStrip');
+  strip.innerHTML = '';
+  for (const r of state.history) {
+    const b = document.createElement('button');
+    const when = new Date(r.createdAt).toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    const label = state.styleLabels[r.style] || r.style;
+    const views = r.mode === 'quad' ? ' · 4×' : '';
+    b.dataset.result = r.result;
+    b.title = `${label} · ${r.resolution}${views} · ${when}`;
+    b.innerHTML =
+      `<img src="/${r.result}" loading="lazy" alt="">` +
+      `<span class="cap">${label} · ${r.resolution}${views}</span>`;
+    b.onclick = () => showResult({ result: r.result, base: r.base || null });
+    strip.appendChild(b);
+  }
+}
+
+function showResult(entry) {
+  imgAfter.src = '/' + entry.result;
+  // in 4-view mode the "before" side is the same 2x2 grid with the current hair
+  imgBefore.src = '/' + (entry.base || state.photo);
+  compare.classList.toggle('quad', !!entry.base);
+  compare.classList.remove('no-result');
+  setPos(50);
+  document.querySelectorAll('#historyStrip button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.result === entry.result));
+}
+
+function selectStyle(key) {
+  state.style = key;
+  document.querySelectorAll('#styleList button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.style === key));
+  refreshResult();
+  updateTryBtn();
+}
+
+function updateTryBtn() {
+  const btn = $('tryBtn');
+  btn.disabled = state.busy || !state.photo || !state.style;
+  btn.textContent =
+    state.photo && state.style && state.cache[cacheKey()]
+      ? 'Перегенерировать'
+      : 'Примерить причёску';
+}
+
+function cacheKey() {
+  return `${state.photo}|${state.style}|${state.resolution}|${state.mode}`;
+}
+
+function refreshResult() {
+  const cached = state.style && state.cache[cacheKey()];
+  if (cached) {
+    showResult(cached);
+  } else {
+    imgAfter.removeAttribute('src');
+    compare.classList.add('no-result');
+    compare.classList.remove('quad');
+    if (state.photo) imgBefore.src = '/' + state.photo;
+    imgBefore.style.clipPath = 'none';
+    document.querySelectorAll('#historyStrip button').forEach((b) => b.classList.remove('active'));
+  }
+}
+
+function markDoneStyles() {
+  document.querySelectorAll('#styleList button').forEach((b) => {
+    const key = `${state.photo}|${b.dataset.style}|${state.resolution}|${state.mode}`;
+    b.classList.toggle('done', !!state.cache[key]);
+  });
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  compare.classList.toggle('loading', busy);
+  document.querySelectorAll('#styleList button').forEach((b) => (b.disabled = busy));
+  updateTryBtn();
+}
+
+// --- generation -------------------------------------------------------------
+async function tryOn() {
+  if (state.busy) return;
+  if (!state.photo || !state.style) { showToast('Сначала выбери фото и причёску'); return; }
+  const styleKey = state.style;
+  const force = !!state.cache[cacheKey()]; // result exists -> user asked to regenerate
+
+  setBusy(true);
+  $('overlayText').textContent =
+    state.mode === 'quad'
+      ? 'Генерация 4 ракурсов… до 2–3 минут'
+      : force ? 'Перегенерация… обычно 20–60 сек' : 'Генерация… обычно 20–60 сек';
+  const t0 = Date.now();
+  try {
+    const resp = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        photo: state.photo,
+        style: styleKey,
+        resolution: state.resolution,
+        mode: state.mode,
+        force,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Generation failed');
+    state.cache[cacheKey()] = { result: data.result, base: data.base || null };
+    await loadHistory();
+    showResult({ result: data.result, base: data.base || null });
+    $('hint').textContent = data.cached
+      ? 'Найдено в архиве — генерация не понадобилась. Тяни ползунок, чтобы сравнить.'
+      : `Готово за ${Math.round((Date.now() - t0) / 1000)} c — тяни ползунок, чтобы сравнить.`;
+  } catch (err) {
+    showToast('Ошибка: ' + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+// --- init -------------------------------------------------------------------
+async function init() {
+  const [photos, styles] = await Promise.all([
+    fetch('/api/photos').then((r) => r.json()),
+    fetch('/api/styles').then((r) => r.json()),
+  ]);
+
+  const grid = $('photoGrid');
+  for (const p of photos) {
+    const b = document.createElement('button');
+    b.dataset.photo = p;
+    b.innerHTML = `<img src="/${p}" loading="lazy" alt="">`;
+    b.onclick = () => selectPhoto(p);
+    grid.appendChild(b);
+  }
+
+  const list = $('styleList');
+  for (const s of styles) {
+    state.styleLabels[s.key] = s.label;
+    const b = document.createElement('button');
+    b.dataset.style = s.key;
+    const thumb = s.preview
+      ? `<img src="/${s.preview}" loading="lazy" alt="${s.label}">`
+      : `<div class="no-preview">✂</div>`;
+    b.innerHTML = `${thumb}<span class="name">${s.label}</span>`;
+    b.onclick = () => selectStyle(s.key);
+    list.appendChild(b);
+  }
+
+  $('tryBtn').onclick = tryOn;
+
+  $('modeToggle').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => {
+      state.mode = b.dataset.mode;
+      $('modeToggle').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+      refreshResult();
+      markDoneStyles();
+      updateTryBtn();
+    };
+  });
+
+  $('resToggle').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => {
+      state.resolution = b.dataset.res;
+      $('resToggle').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+      refreshResult();
+      markDoneStyles();
+      updateTryBtn();
+    };
+  });
+
+  $('uploadBtn').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('photo', file);
+    try {
+      const resp = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Upload failed');
+      const b = document.createElement('button');
+      b.dataset.photo = data.photo;
+      b.innerHTML = `<img src="/${data.photo}" alt="">`;
+      b.onclick = () => selectPhoto(data.photo);
+      grid.prepend(b);
+      selectPhoto(data.photo);
+    } catch (err) {
+      showToast('Ошибка загрузки: ' + err.message);
+    }
+    e.target.value = '';
+  };
+
+  if (photos.length) selectPhoto(photos[0]);
+}
+init();
+</script>
+</body>
+</html>
