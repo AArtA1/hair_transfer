@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Raw model outputs — 636 MB of full-res PNGs, too heavy for git.
+# The shareable gallery lives in hair-tryout-results.zip
+results/
+
+# Local Claude Code settings
+.claude/settings.local.json

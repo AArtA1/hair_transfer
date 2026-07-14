@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Примерка причёсок — оценка технологии</title>
+<style>
+  @page { size: 1600px 900px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; font: 16px/1.5 -apple-system, system-ui, "Segoe UI", sans-serif; color:#12151a; background:#fff; }
+  section { width:1600px; height:900px; padding:56px 64px; background:#fff;
+            break-after:page; page-break-after:always;
+            display:flex; flex-direction:column; position:relative; overflow:hidden; }
+  section:last-of-type { break-after:auto; page-break-after:auto; }
+  h1 { font-size:52px; line-height:1.15; margin:0 0 24px; letter-spacing:-0.02em; }
+  h2 { font-size:36px; margin:0 0 28px; letter-spacing:-0.01em; }
+  h3 { font-size:22px; margin:0 0 14px; }
+  .kicker { text-transform:uppercase; letter-spacing:.14em; font-size:13px; color:#7a8291; margin:0 0 20px; }
+  .lede { font-size:22px; line-height:1.5; color:#39414f; max-width:1100px; margin:0 0 28px; }
+  .meta { font-size:15px; color:#8a92a0; margin:0; }
+  .title { justify-content:center; background:linear-gradient(135deg,#0e1116,#1d2530); color:#fff; }
+  .title h1, .title .lede { color:#fff; }
+  .title .lede { color:#c3cad6; }
+  .title .kicker, .title .meta { color:#8ea0bd; }
+  .grid3, .grid4, .grid5 { display:grid; gap:16px; flex:1; min-height:0; }
+  .grid3 { grid-template-columns:repeat(3,1fr); }
+  .grid4 { grid-template-columns:repeat(4,1fr); }
+  .grid5 { grid-template-columns:repeat(5,1fr); }
+  figure { margin:0; display:flex; flex-direction:column; min-height:0; }
+  figure img { width:100%; flex:1; min-height:0; object-fit:cover; border-radius:10px; background:#f1f3f6; }
+  .cap { font-size:14px; color:#5c6472; padding-top:8px; }
+  .note { font-size:17px; line-height:1.55; color:#39414f; margin:22px 0 0; max-width:1400px; }
+  .note b { color:#12151a; }
+  .accent { background:#f6f9ff; }
+  .warn { background:#fff8f4; }
+  .warn h2 { color:#a8400f; }
+  .two { display:grid; grid-template-columns:340px 1fr; gap:20px; flex:1; min-height:0; }
+  .stack { display:grid; grid-template-rows:1fr 1fr; gap:16px; min-height:0; }
+  .wide img { object-fit:contain; }
+  table { width:100%; border-collapse:collapse; font-size:19px; }
+  td, th { padding:15px 12px; border-bottom:1px solid #e3e7ee; text-align:left; vertical-align:top; }
+  th { width:340px; color:#5c6472; font-weight:600; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1; }
+  .col { padding:26px 28px; border-radius:14px; }
+  .col ul { margin:0; padding-left:20px; }
+  .col li { margin-bottom:11px; font-size:18px; line-height:1.45; }
+  .ok { background:#f0f9f2; border:1px solid #cfe8d6; }
+  .ok h3 { color:#1d6b39; }
+  .no { background:#fdf2f2; border:1px solid #f0d3d3; }
+  .no h3 { color:#a12626; }
+  .verdict { font-size:26px; line-height:1.45; color:#12151a; background:#f0f9f2; border-left:5px solid #2f8a4f;
+             padding:22px 26px; border-radius:0 12px 12px 0; margin:0 0 28px; }
+  .next { font-size:19px; line-height:1.6; padding-left:24px; margin:0; }
+  .next li { margin-bottom:14px; }
+</style>
+
+<section class="title">
+  <div>
+    <p class="kicker">Примерка причёсок по фото · оценка технологии</p>
+    <h1>Можно ли показать клиенту его новую стрижку<br>по одному фото из телефона?</h1>
+    <p class="lede">63 генерации: студийные портреты и реальные селфи с телефона.
+    Ниже — как это выглядит на клиенте и где технология врёт.</p>
+    <p class="meta">Проверка перед разработкой MVP · июль 2026</p>
+  </div>
+</section>
+<section>
+  <h2>Что проверяли</h2>
+  <div class="grid4">
+    <figure><img src="img/p2_orig.jpg"><figcaption class="cap">Вход: фото клиента</figcaption></figure>
+<figure><img src="img/p2_fade.jpg"><figcaption class="cap">Low fade</figcaption></figure>
+<figure><img src="img/p2_pomp.jpg"><figcaption class="cap">Помпадур</figcaption></figure>
+<figure><img src="img/p2_buzz.jpg"><figcaption class="cap">Buzz cut</figcaption></figure>
+  </div>
+  <p class="note">Модель получает фото и текст стрижки. Лицо, борода, футболка, кирпичная стена на фоне —
+  не изменились ни в одном кадре. Меняются только волосы. Это ключевое требование: клиент должен узнать себя.</p>
+</section>
+<section>
+  <h2>Каталог стрижек: одно фото → пять вариантов</h2>
+  <div class="grid5">
+    <figure><img src="img/p2_fade.jpg"><figcaption class="cap">Low taper fade</figcaption></figure>
+<figure><img src="img/p2_under.jpg"><figcaption class="cap">Undercut</figcaption></figure>
+<figure><img src="img/p2_crop.jpg"><figcaption class="cap">French crop</figcaption></figure>
+<figure><img src="img/p2_pomp.jpg"><figcaption class="cap">Pompadour</figcaption></figure>
+<figure><img src="img/p2_buzz.jpg"><figcaption class="cap">Buzz cut</figcaption></figure>
+  </div>
+  <p class="note">Пять разных стрижек различимы между собой и соответствуют заказанным: высота фейда, длина верха,
+  форма чёлки. Одна генерация — примерно 35 секунд.</p>
+</section>
+<section class="accent">
+  <h2>Главный вопрос: а на реальном фото из телефона?</h2>
+  <div class="grid4">
+    <figure><img src="img/s2_orig.jpg"><figcaption class="cap">ДО · дешёвый телефон, засветка, мыло</figcaption></figure>
+<figure><img src="img/s2_fade.jpg"><figcaption class="cap">ПОСЛЕ · low fade</figcaption></figure>
+<figure><img src="img/s3_orig.jpg"><figcaption class="cap">ДО · селфи на улице</figcaption></figure>
+<figure><img src="img/s3_fade.jpg"><figcaption class="cap">ПОСЛЕ · low fade</figcaption></figure>
+  </div>
+  <p class="note">Это не студия — это реальные любительские селфи. Стрижка ложится корректно, лицо остаётся своим,
+  кривой свет и мыльность кадра сохраняются (модель не «вылизывает» фото). На правом кадре целым остался даже
+  автомобильный номер на фоне — признак того, что картинка не перерисована заново.</p>
+</section>
+<section>
+  <h2>Вид с двух сторон — работает</h2>
+  <div class="two">
+    <div class="stack">
+      <figure><img src="img/d_front.jpg"><figcaption class="cap">Клиент: анфас</figcaption></figure>
+<figure><img src="img/d_side.jpg"><figcaption class="cap">Клиент: в профиль</figcaption></figure>
+    </div>
+    <figure class="wide"><img src="img/d_res.jpg"><figcaption class="cap">Результат: одна и та же стрижка в двух ракурсах</figcaption></figure>
+  </div>
+  <p class="note">Высота фейда, длина верха и форма чёлки совпадают между ракурсами. Клиенту можно показывать
+  стрижку не одной картинкой, а «спереди и сбоку» — это заметное отличие от конкурентов с одной превьюшкой.</p>
+</section>
+<section class="warn">
+  <h2>Где технология врёт — и чего нельзя обещать</h2>
+  <div class="grid4">
+    <figure><img src="img/p3_orig.jpg"><figcaption class="cap">Клиент с залысинами</figcaption></figure>
+<figure><img src="img/p3_pomp.jpg"><figcaption class="cap">Помпадур: волос стало больше, чем есть</figcaption></figure>
+<figure><img src="img/bald_orig.jpg"><figcaption class="cap">Лысый клиент</figcaption></figure>
+<figure><img src="img/bald_hair.jpg"><figcaption class="cap">Модель отрастила ему шевелюру</figcaption></figure>
+  </div>
+  <p class="note"><b>Это главное ограничение.</b> Объёмные укладки на редеющих волосах модель дорисовывает:
+  показывает густоту, которой у человека нет. Барбер такую стрижку не сделает — клиент придёт с претензией.
+  Вывод для продукта: для клиентов с залысинами каталог нужно ограничивать честными вариантами (фейд, buzz, crop),
+  а объёмные — прятать. Технически модель может «отрастить» волосы, но это уже пересадка волос, а не барбершоп.</p>
+</section>
