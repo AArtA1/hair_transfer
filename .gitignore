@@ -3,7 +3,8 @@
 
 # Raw model outputs — 636 MB of full-res PNGs, too heavy for git.
 # The shareable gallery lives in hair-tryout-results.zip
-results/
+# (root only: webapp/results — the tryout archive — IS tracked)
+/results/
 
 # Local Claude Code settings
 .claude/settings.local.json

@@ -1,0 +1,91 @@
+[
+  {
+    "key": "photos/person2_front.jpg|buzz|1k|nano_banana_pro",
+    "photo": "photos/person2_front.jpg",
+    "style": "buzz",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person2_front_buzz_1784034553517.png",
+    "jobId": "72c1b9b4-7602-46fd-bd17-513fcb290224",
+    "createdAt": "2026-07-14T13:09:00.000Z"
+  },
+  {
+    "key": "photos/person3_front.jpg|buzz|1k|nano_banana_pro",
+    "photo": "photos/person3_front.jpg",
+    "style": "buzz",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person3_front_buzz_1784035920209.png",
+    "jobId": "3e710927-4311-47bc-87c8-677daad8f74b",
+    "createdAt": "2026-07-14T13:32:01.151Z"
+  },
+  {
+    "key": "photos/person3_front.jpg|curly_top|1k|nano_banana_pro",
+    "photo": "photos/person3_front.jpg",
+    "style": "curly_top",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person3_front_curly_top_1784036177406.png",
+    "jobId": "38906794-2407-4400-8a6b-cb276f52aeba",
+    "createdAt": "2026-07-14T13:36:17.928Z"
+  },
+  {
+    "key": "photos/person1_front.jpg|__quad_base|1k|nano_banana_pro|quad",
+    "photo": "photos/person1_front.jpg",
+    "style": "__quad_base",
+    "mode": "quad",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person1_front_quadbase_1784036467419.png",
+    "jobId": "57e47aed-b694-41bd-91a1-6cef71ad8382",
+    "createdAt": "2026-07-14T13:41:49.063Z"
+  },
+  {
+    "key": "photos/person1_front.jpg|undercut|1k|nano_banana_pro|quad",
+    "photo": "photos/person1_front.jpg",
+    "style": "undercut",
+    "mode": "quad",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person1_front_undercut_quad_1784036511115.png",
+    "baseFile": "person1_front_quadbase_1784036467419.png",
+    "jobId": "63448552-5104-4398-8c72-c1218b538322",
+    "createdAt": "2026-07-14T13:42:28.618Z"
+  },
+  {
+    "key": "photos/person1_front.jpg|buzz|1k|nano_banana_pro|quad",
+    "photo": "photos/person1_front.jpg",
+    "style": "buzz",
+    "mode": "quad",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person1_front_buzz_quad_1784036760254.png",
+    "baseFile": "person1_front_quadbase_1784036467419.png",
+    "jobId": "5572aee4-29ec-43f1-8808-fd94742671c6",
+    "createdAt": "2026-07-14T13:46:32.656Z"
+  },
+  {
+    "key": "photos/person1_front.jpg|curly_top|1k|nano_banana_pro|quad",
+    "photo": "photos/person1_front.jpg",
+    "style": "curly_top",
+    "mode": "quad",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person1_front_curly_top_quad_1784042623502.png",
+    "baseFile": "person1_front_quadbase_1784036467419.png",
+    "jobId": "4ea748dd-e197-41b3-922f-bd942b01c6eb",
+    "createdAt": "2026-07-14T15:24:28.744Z"
+  },
+  {
+    "key": "photos/person1_front.jpg|low_fade|1k|nano_banana_pro|quad",
+    "photo": "photos/person1_front.jpg",
+    "style": "low_fade",
+    "mode": "quad",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person1_front_low_fade_quad_1784119104270.png",
+    "baseFile": "person1_front_quadbase_1784036467419.png",
+    "jobId": "e610432c-b0d5-4fc6-87d7-097505d1d30e",
+    "createdAt": "2026-07-15T12:38:55.179Z"
+  }
+]
