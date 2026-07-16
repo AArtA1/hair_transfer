@@ -8,3 +8,13 @@
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Playwright MCP session temp (screenshots, logs)
+.playwright-mcp/
+
+# Video working intermediates — finals kept (*_looks.mp4, *_beforeafter.mp4, *_makeover_*.mp4, *_beard_beforeafter.mp4)
+video_out/looks/
+video_out/*_video1.mp4
+video_out/*_video2.mp4
+video_out/*_lastframe*.png
+video_in/
