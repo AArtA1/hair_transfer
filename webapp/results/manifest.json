@@ -87,5 +87,18 @@
     "baseFile": "person1_front_quadbase_1784036467419.png",
     "jobId": "e610432c-b0d5-4fc6-87d7-097505d1d30e",
     "createdAt": "2026-07-15T12:38:55.179Z"
+  },
+  {
+    "key": "photos/person2_front.jpg|buzz|kling3_0|5s|video",
+    "photo": "photos/person2_front.jpg",
+    "style": "buzz",
+    "kind": "video",
+    "videoModel": "kling3_0",
+    "resolution": "1k",
+    "model": "nano_banana_pro",
+    "file": "person2_front_buzz_video_1784241520268.mp4",
+    "stillFile": "person2_front_buzz_1784034553517.png",
+    "jobId": "e0e4c718-258c-4159-8257-23571f9e5b86",
+    "createdAt": "2026-07-16T22:38:42.007Z"
   }
 ]

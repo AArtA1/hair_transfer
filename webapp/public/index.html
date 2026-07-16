@@ -305,6 +305,10 @@
 <header>
   <h1>Hair Tryout</h1>
   <span class="sub">nano_banana_pro · Higgsfield</span>
+  <nav style="margin-left:auto; display:flex; gap:16px; font-size:13px;">
+    <a href="/" style="color:var(--ink); font-weight:600; text-decoration:none;">Фото</a>
+    <a href="/video.html" style="color:var(--muted); text-decoration:none;">Видео</a>
+  </nav>
 </header>
 
 <div class="layout">
@@ -410,7 +414,7 @@ function selectPhoto(photo) {
 
 async function loadHistory() {
   try {
-    const resp = await fetch('/api/history?photo=' + encodeURIComponent(state.photo));
+    const resp = await fetch('/api/history?kind=image&photo=' + encodeURIComponent(state.photo));
     state.history = await resp.json();
   } catch {
     state.history = [];

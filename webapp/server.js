@@ -127,6 +127,15 @@ function findLatest(records, key) {
 const { STYLES, IDENTITY_RULE, QUAD_BASE_PROMPT, quadStylePrompt } = require('./styles');
 
 const MODEL = process.env.HF_MODEL || 'nano_banana_pro';
+const VIDEO_MODEL = process.env.HF_VIDEO_MODEL || 'kling3_0';
+
+const VIDEO_PROMPT =
+  'Seamless barbershop makeover transition: the person stays still, facing ' +
+  'the camera exactly as in the first frame, while their hairstyle smoothly ' +
+  'and naturally transforms into the new haircut from the last frame. Face, ' +
+  'identity, expression, clothing, lighting and background remain exactly ' +
+  'the same throughout. Static camera, no zoom, no cuts, photorealistic, ' +
+  'no warping artifacts on the face.';
 
 // --- photo path resolution (no traversal outside allowed dirs) ------------
 
@@ -190,11 +199,12 @@ app.post('/api/upload', upload.single('photo'), (req, res) => {
 });
 
 app.get('/api/history', (req, res) => {
-  const { photo } = req.query;
+  const { photo, kind } = req.query; // kind: 'image' | 'video' | absent = all
   const records = loadManifest()
     .filter(
       (r) =>
         (!photo || r.photo === photo) &&
+        (!kind || (kind === 'video' ? r.kind === 'video' : r.kind !== 'video')) &&
         r.style !== '__quad_base' && // internal intermediate, not a tryout
         fs.existsSync(path.join(RESULTS_DIR, r.file))
     )
@@ -203,6 +213,7 @@ app.get('/api/history', (req, res) => {
       ...r,
       result: `results/${r.file}`,
       base: r.baseFile ? `results/${r.baseFile}` : null,
+      still: r.stillFile ? `results/${r.stillFile}` : null,
     }));
   res.json(records);
 });
@@ -261,6 +272,114 @@ async function ensureQuadBase(photo, absPhoto, resolution) {
   saveManifest(manifest);
   return record;
 }
+
+// Styled still for a photo+style pair, generated once and reused (also the
+// end-frame source for videos).
+async function ensureStyledStill(photo, absPhoto, style, resolution) {
+  const key = genKey(photo, style.key, resolution, 'single');
+  const existing = findLatest(loadManifest(), key);
+  if (existing) return existing;
+
+  console.log(`[gen] still for video: ${photo} -> ${style.key}`);
+  const mediaId = await ensureUploaded(absPhoto);
+  const fileName = `${path.parse(photo.split('/').pop()).name}_${style.key}_${Date.now()}.png`;
+  const jobId = await runGeneration(`${style.prompt} ${IDENTITY_RULE}`, mediaId, resolution, fileName);
+
+  const manifest = loadManifest();
+  const record = {
+    key,
+    photo,
+    style: style.key,
+    mode: 'single',
+    resolution,
+    model: MODEL,
+    file: fileName,
+    jobId,
+    createdAt: new Date().toISOString(),
+  };
+  manifest.push(record);
+  saveManifest(manifest);
+  return record;
+}
+
+// Before/after makeover video: Kling morph from the original photo
+// (start frame) to the styled still (end frame).
+app.post('/api/video', async (req, res) => {
+  const { photo, style: styleKey, resolution = '1k', force = false } = req.body || {};
+  const style = STYLES.find((s) => s.key === styleKey);
+  try {
+    if (!style) throw new Error(`Unknown style: ${styleKey}`);
+    if (!['1k', '2k', '4k'].includes(resolution)) throw new Error(`Bad resolution: ${resolution}`);
+    const absPhoto = resolvePhoto(photo);
+
+    const key = `${photo}|${style.key}|${VIDEO_MODEL}|5s|video`;
+    if (!force) {
+      const existing = findLatest(loadManifest(), key);
+      if (existing) {
+        console.log(`[video] cache hit: ${key} -> ${existing.file}`);
+        return res.json({
+          result: `results/${existing.file}`,
+          still: existing.stillFile ? `results/${existing.stillFile}` : null,
+          cached: true,
+        });
+      }
+    }
+
+    const still = await ensureStyledStill(photo, absPhoto, style, resolution);
+    const startId = await ensureUploaded(absPhoto);
+    const endId = await ensureUploaded(path.join(RESULTS_DIR, still.file));
+
+    console.log(`[video] ${photo} -> ${style.key} (${VIDEO_MODEL}, 5s)`);
+    const createOut = await hf([
+      'generate', 'create', VIDEO_MODEL,
+      '--prompt', VIDEO_PROMPT,
+      '--start-image', startId,
+      '--end-image', endId,
+      '--duration', '5',
+      '--mode', 'std',
+      '--sound', 'off',
+      '--aspect-ratio', '1:1',
+      '--json',
+    ]);
+    const jobIds = parseJsonOutput(createOut);
+    const jobId = Array.isArray(jobIds) ? jobIds[0] : jobIds.id;
+    if (!jobId) throw new Error(`No job id in: ${createOut.slice(0, 300)}`);
+
+    // video jobs take minutes, wait up to 15
+    const waitOut = await hf(['generate', 'wait', jobId, '--json'], 900000);
+    const job = parseJsonOutput(waitOut);
+    if (job.status !== 'completed' || !job.result_url) {
+      throw new Error(`Video job ${jobId} finished with status "${job.status}" and no result`);
+    }
+
+    const fileName = `${path.parse(photo.split('/').pop()).name}_${style.key}_video_${Date.now()}.mp4`;
+    const resp = await fetch(job.result_url);
+    if (!resp.ok) throw new Error(`Result download failed: HTTP ${resp.status}`);
+    fs.writeFileSync(path.join(RESULTS_DIR, fileName), Buffer.from(await resp.arrayBuffer()));
+
+    const manifest = loadManifest();
+    manifest.push({
+      key,
+      photo,
+      style: style.key,
+      kind: 'video',
+      videoModel: VIDEO_MODEL,
+      resolution,
+      model: MODEL,
+      file: fileName,
+      stillFile: still.file,
+      jobId,
+      createdAt: new Date().toISOString(),
+    });
+    saveManifest(manifest);
+
+    console.log(`[video] done: results/${fileName}`);
+    res.json({ result: `results/${fileName}`, still: `results/${still.file}`, jobId });
+  } catch (err) {
+    console.error(`[video] error:`, err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.post('/api/generate', async (req, res) => {
   const { photo, style: styleKey, resolution = '1k', mode = 'single', force = false } = req.body || {};

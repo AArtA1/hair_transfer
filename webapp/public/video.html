@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hair Tryout — Видео</title>
+<style>
+  :root {
+    --stage: #b6c1c7;
+    --ink: #14181a;
+    --muted: #7a868c;
+    --line: #e4e8ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #fff;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    padding: 20px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+  header .sub { font-size: 13px; color: var(--muted); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+    gap: 24px;
+    padding: 24px 28px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .photo-grid button {
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: none;
+    aspect-ratio: 1;
+  }
+  .photo-grid button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-grid button.active { border-color: var(--ink); }
+  .upload-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px;
+    border: 1px dashed #c3ccd1;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .upload-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .stage {
+    background: var(--stage);
+    border-radius: 14px;
+    padding: 26px;
+    display: flex;
+    justify-content: center;
+  }
+  .player {
+    position: relative;
+    width: min(520px, 100%);
+    aspect-ratio: 1;
+    background: #a7b3ba;
+    overflow: hidden;
+  }
+  .player img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .player video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Kling keeps the source aspect; don't crop it */
+    background: #10151a;
+  }
+  .player .placeholder-note {
+    position: absolute;
+    left: 0; right: 0; bottom: 14px;
+    text-align: center;
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35);
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(20,24,26,.45);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: .06em;
+    text-align: center;
+    padding: 20px;
+  }
+  .player.loading .overlay { display: flex; }
+  .spinner {
+    width: 34px; height: 34px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hint { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+  .history { margin-top: 22px; }
+  .history h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .history-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+  .history-strip:empty::after {
+    content: "Пока пусто — здесь появятся все видео для выбранного фото.";
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .history-strip button {
+    flex: 0 0 auto;
+    width: 92px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: center;
+  }
+  .history-strip button video {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+    background: #e8ecee;
+    pointer-events: none;
+  }
+  .history-strip button .cap {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-strip button.active { border-color: var(--ink); }
+
+  .style-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .style-list button {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    padding: 0;
+    overflow: hidden;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .style-list button img,
+  .style-list button .no-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    background: #e8ecee;
+  }
+  .style-list button .no-preview {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 24px;
+  }
+  .style-list button .name { display: block; padding: 8px 6px; font-size: 12.5px; font-weight: 500; }
+  .style-list button:hover:not(:disabled) { border-color: var(--ink); }
+  .style-list button.active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .style-list button.done .name::after { content: " ✓"; color: #4caf7d; }
+  .style-list button:disabled { opacity: .5; cursor: default; }
+
+  .tryon-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .tryon-btn:hover:not(:disabled) { opacity: .85; }
+  .tryon-btn:disabled { opacity: .35; cursor: default; }
+  .cost-note { margin-top: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    background: #c0392b;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    max-width: 80vw;
+    display: none;
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hair Tryout</h1>
+  <span class="sub">nano_banana_pro + kling3_0 · Higgsfield</span>
+  <nav style="margin-left:auto; display:flex; gap:16px; font-size:13px;">
+    <a href="/" style="color:var(--muted); text-decoration:none;">Фото</a>
+    <a href="/video.html" style="color:var(--ink); font-weight:600; text-decoration:none;">Видео</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Фото</h2>
+    <div class="photo-grid" id="photoGrid"></div>
+    <button class="upload-btn" id="uploadBtn">+ Загрузить своё</button>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+  </aside>
+
+  <main>
+    <div class="stage">
+      <div class="player" id="player">
+        <img id="posterImg" alt="">
+        <video id="resultVideo" controls loop playsinline style="display:none"></video>
+        <div class="placeholder-note" id="placeholderNote">выбери фото и причёску — получится видео-морф «до → после»</div>
+        <div class="overlay"><div class="spinner"></div><span id="overlayText">Генерация…</span></div>
+      </div>
+    </div>
+    <p class="hint" id="hint">Видео = плавный переход от твоего фото к новой причёске (5 сек, Kling 3.0).</p>
+    <section class="history">
+      <h2>История видео</h2>
+      <div class="history-strip" id="historyStrip"></div>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h2>Причёски</h2>
+    <div class="style-list" id="styleList"></div>
+    <button class="tryon-btn" id="tryBtn" disabled>Сгенерировать видео</button>
+    <p class="cost-note">≈8.5 кредитов за ролик (5 с, std).<br>Кадр «после» берётся из архива, если уже есть.</p>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  photo: null,
+  style: null,
+  busy: false,
+  cache: {},      // `${photo}|${style}` -> {result, still}
+  history: [],
+  styleLabels: {},
+};
+
+const $ = (id) => document.getElementById(id);
+const player = $('player');
+const video = $('resultVideo');
+const poster = $('posterImg');
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => (t.style.display = 'none'), 6000);
+}
+
+function cacheKey() {
+  return `${state.photo}|${state.style}`;
+}
+
+function updateTryBtn() {
+  const btn = $('tryBtn');
+  btn.disabled = state.busy || !state.photo || !state.style;
+  btn.textContent =
+    state.photo && state.style && state.cache[cacheKey()]
+      ? 'Перегенерировать видео'
+      : 'Сгенерировать видео';
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  player.classList.toggle('loading', busy);
+  document.querySelectorAll('#styleList button').forEach((b) => (b.disabled = busy));
+  updateTryBtn();
+}
+
+function showVideo(entry) {
+  video.src = '/' + entry.result;
+  video.style.display = 'block';
+  poster.style.display = 'none';
+  $('placeholderNote').style.display = 'none';
+  video.play().catch(() => {});
+  document.querySelectorAll('#historyStrip button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.result === entry.result));
+}
+
+function showPoster() {
+  video.pause();
+  video.removeAttribute('src');
+  video.style.display = 'none';
+  poster.style.display = 'block';
+  $('placeholderNote').style.display = 'block';
+  if (state.photo) poster.src = '/' + state.photo;
+  document.querySelectorAll('#historyStrip button').forEach((b) => b.classList.remove('active'));
+}
+
+function refreshResult() {
+  const cached = state.style && state.cache[cacheKey()];
+  if (cached) showVideo(cached);
+  else showPoster();
+}
+
+function markDoneStyles() {
+  document.querySelectorAll('#styleList button').forEach((b) => {
+    b.classList.toggle('done', !!state.cache[`${state.photo}|${b.dataset.style}`]);
+  });
+}
+
+function selectPhoto(photo) {
+  state.photo = photo;
+  document.querySelectorAll('#photoGrid button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.photo === photo));
+  loadHistory();
+}
+
+function selectStyle(key) {
+  state.style = key;
+  document.querySelectorAll('#styleList button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.style === key));
+  refreshResult();
+  updateTryBtn();
+}
+
+async function loadHistory() {
+  try {
+    const resp = await fetch('/api/history?kind=video&photo=' + encodeURIComponent(state.photo));
+    state.history = await resp.json();
+  } catch {
+    state.history = [];
+  }
+  for (const r of [...state.history].reverse()) {
+    state.cache[`${r.photo}|${r.style}`] = { result: r.result, still: r.still };
+  }
+  renderHistory();
+  refreshResult();
+  markDoneStyles();
+  updateTryBtn();
+}
+
+function renderHistory() {
+  const strip = $('historyStrip');
+  strip.innerHTML = '';
+  for (const r of state.history) {
+    const b = document.createElement('button');
+    const label = state.styleLabels[r.style] || r.style;
+    const when = new Date(r.createdAt).toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    b.dataset.result = r.result;
+    b.title = `${label} · ${when}`;
+    b.innerHTML =
+      `<video src="/${r.result}" preload="metadata" muted></video>` +
+      `<span class="cap">${label}</span>`;
+    b.onclick = () => { showVideo({ result: r.result, still: r.still }); };
+    strip.appendChild(b);
+  }
+}
+
+async function generateVideo() {
+  if (state.busy) return;
+  if (!state.photo || !state.style) { showToast('Сначала выбери фото и причёску'); return; }
+  const force = !!state.cache[cacheKey()];
+
+  setBusy(true);
+  $('overlayText').innerHTML =
+    'Генерация видео… обычно 2–5 минут.<br>Сначала кадр «после» (если его нет), потом морф в Kling.';
+  const t0 = Date.now();
+  try {
+    const resp = await fetch('/api/video', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photo: state.photo, style: state.style, force }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Video generation failed');
+    state.cache[cacheKey()] = { result: data.result, still: data.still };
+    await loadHistory();
+    showVideo({ result: data.result, still: data.still });
+    $('hint').textContent = data.cached
+      ? 'Найдено в архиве — генерация не понадобилась.'
+      : `Готово за ${Math.round((Date.now() - t0) / 1000)} с.`;
+  } catch (err) {
+    showToast('Ошибка: ' + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function init() {
+  const [photos, styles] = await Promise.all([
+    fetch('/api/photos').then((r) => r.json()),
+    fetch('/api/styles').then((r) => r.json()),
+  ]);
+
+  const grid = $('photoGrid');
+  for (const p of photos) {
+    const b = document.createElement('button');
+    b.dataset.photo = p;
+    b.innerHTML = `<img src="/${p}" loading="lazy" alt="">`;
+    b.onclick = () => selectPhoto(p);
+    grid.appendChild(b);
+  }
+
+  const list = $('styleList');
+  for (const s of styles) {
+    state.styleLabels[s.key] = s.label;
+    const b = document.createElement('button');
+    b.dataset.style = s.key;
+    const thumb = s.preview
+      ? `<img src="/${s.preview}" loading="lazy" alt="${s.label}">`
+      : `<div class="no-preview">✂</div>`;
+    b.innerHTML = `${thumb}<span class="name">${s.label}</span>`;
+    b.onclick = () => selectStyle(s.key);
+    list.appendChild(b);
+  }
+
+  $('tryBtn').onclick = generateVideo;
+
+  $('uploadBtn').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('photo', file);
+    try {
+      const resp = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Upload failed');
+      const b = document.createElement('button');
+      b.dataset.photo = data.photo;
+      b.innerHTML = `<img src="/${data.photo}" alt="">`;
+      b.onclick = () => selectPhoto(data.photo);
+      grid.prepend(b);
+      selectPhoto(data.photo);
+    } catch (err) {
+      showToast('Ошибка загрузки: ' + err.message);
+    }
+    e.target.value = '';
+  };
+
+  if (photos.length) selectPhoto(photos[0]);
+}
+init();
+</script>
+</body>
+</html>
