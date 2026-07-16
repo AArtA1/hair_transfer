@@ -49,6 +49,19 @@
              padding:22px 26px; border-radius:0 12px 12px 0; margin:0 0 28px; }
   .next { font-size:19px; line-height:1.6; padding-left:24px; margin:0; }
   .next li { margin-bottom:14px; }
+  .phases { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; flex:1; min-height:0; }
+  .phase { display:flex; flex-direction:column; padding:26px 26px 22px; border-radius:14px; background:#f6f8fb; border:1px solid #e5e9f0; }
+  .phase .ph-when { text-transform:uppercase; letter-spacing:.1em; font-size:12px; color:#7a8291; margin:0 0 6px; }
+  .phase h3 { font-size:23px; margin:0 0 18px; letter-spacing:-0.01em; }
+  .phase.now { background:#eef5ff; border-color:#cfe0f7; }
+  .phase.now h3 { color:#1c56a8; }
+  .phase ul { margin:0; padding-left:19px; }
+  .phase li { margin-bottom:13px; font-size:17px; line-height:1.4; color:#39414f; }
+  .phase li b { color:#12151a; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.03em; color:#8a5a00;
+         background:#ffedcc; border-radius:5px; padding:1px 7px; margin-left:2px; vertical-align:middle; }
+  .tag-ok { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.03em; color:#1d6b39;
+            background:#d8f0de; border-radius:5px; padding:1px 7px; margin-left:2px; vertical-align:middle; }
 </style>
 
 <section class="title">
@@ -119,4 +132,38 @@
   показывает густоту, которой у человека нет. Барбер такую стрижку не сделает — клиент придёт с претензией.
   Вывод для продукта: для клиентов с залысинами каталог нужно ограничивать честными вариантами (фейд, buzz, crop),
   а объёмные — прятать. Технически модель может «отрастить» волосы, но это уже пересадка волос, а не барбершоп.</p>
+</section>
+<section>
+  <h2>Что дальше: расширяем примерку</h2>
+  <div class="phases">
+    <div class="phase">
+      <p class="ph-when">Что можно менять</p>
+      <h3>Не только стрижка</h3>
+      <ul>
+        <li><b>Борода и усы</b> <span class="tag-ok">проверено</span>: полная, щетина, форма. В тесте работает, лицо и стрижка не трогаются.</li>
+        <li><b>Цвет волос и седина</b>: перекрасить, закрасить седину, мелирование. Новая ось, отдельный интерес у сегмента 35+.</li>
+        <li><b>Полный образ за раз</b>: стрижка + борода + цвет в одной генерации.</li>
+      </ul>
+    </div>
+    <div class="phase now">
+      <p class="ph-when">Шире выбор</p>
+      <h3>База причёсок</h3>
+      <ul>
+        <li><b>Растущий каталог фото-референсов</b>, размеченный по длине, типу волос и трендам. Чем больше база — тем шире выбор, без нового кода.</li>
+        <li><b>Любое фото клиента</b> <span class="tag-ok">проверено</span>: принёс скрин из Pinterest → примерили. Перенос формы работает (после фикса цвета).</li>
+        <li>Свежие стрижки в каталог каждый сезон — примерка не устаревает.</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <p class="ph-when">Как показываем результат</p>
+      <h3>От картинки к объёму</h3>
+      <ul>
+        <li><b>Анфас + профиль</b> <span class="tag-ok">проверено</span>: два ракурса уже собираются одной генерацией.</li>
+        <li><b>3D / 360° голова</b>: покрутить причёску со всех сторон. Следующий шаг от двух ракурсов.</li>
+        <li><b>Видео «поверни голову»</b>: короткий клип с новой стрижкой в движении.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Три функции из девяти уже подтверждены этим тестом — <b>борода, перенос причёски с фото и вид с двух сторон</b>.
+  Остальное надстраивается сверху на той же модели, отдельная технология под каждую не нужна.</p>
 </section>
