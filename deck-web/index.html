@@ -118,6 +118,22 @@ h2{font-size:clamp(28px,3.6vw,46px); font-weight:800; letter-spacing:-.03em; lin
 .vcard .vx{position:absolute; top:10px; right:10px; width:26px; height:26px; border-radius:50%; border:0; cursor:pointer; background:rgba(0,0,0,.55); color:var(--tx2); font-size:14px; line-height:1; display:grid; place-items:center; z-index:2}
 .vcard .vx:hover{color:#fff; background:rgba(0,0,0,.8)}
 
+/* live generation */
+.live{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:16px}
+.live-row{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
+.live-photo{width:64px; height:64px; border-radius:12px; border:1.5px dashed var(--line2); display:grid; place-items:center; cursor:pointer; overflow:hidden; color:var(--tx3); font-size:12px; flex:none}
+.live-photo:hover{border-color:var(--brass); color:var(--tx2)}
+.live-photo img{width:100%; height:100%; object-fit:cover}
+.live-styles{display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:200px}
+.lstyle{width:56px; height:56px; border-radius:10px; overflow:hidden; border:2px solid transparent; cursor:pointer; padding:0; background:var(--panel2); color:var(--tx2); font-size:10px}
+.lstyle img{width:100%; height:100%; object-fit:cover; display:block}
+.lstyle:hover{border-color:var(--line2)}
+.lstyle.on, .lstyle.on:hover{border-color:var(--brass)}
+.live-go{padding:12px 22px; border:0; border-radius:11px; background:var(--brass); color:#1a130a; font-weight:700; font-size:14px; cursor:pointer; flex:none}
+.live-go:hover:not(:disabled){background:#eab35e}
+.live-go:disabled{opacity:.4; cursor:default}
+.live-status{margin-top:10px; font-size:12px; color:var(--tx3)}
+
 /* chrome */
 #bar{position:fixed; top:0; left:0; height:3px; background:var(--brass); z-index:20; width:0;
   transition:width .5s cubic-bezier(.4,0,.2,1); box-shadow:0 0 12px rgba(224,163,74,.6)}
@@ -269,18 +285,27 @@ h2{font-size:clamp(28px,3.6vw,46px); font-weight:800; letter-spacing:-.03em; lin
       <div class="eyebrow rv">Живое демо</div>
       <h2 class="rv" style="--d:.08s">Свежая генерация — <em>сразу на экран</em></h2>
     </div>
-    <div class="demo-grid rv" style="--d:.18s" id="demo-grid">
+    <div class="live rv" style="--d:.14s" id="live" hidden>
+      <div class="live-row">
+        <div class="live-photo" id="live-photo" title="Фото клиента"><span>+ фото</span></div>
+        <input type="file" id="live-file" accept="image/*" hidden>
+        <div class="live-styles" id="live-styles"></div>
+        <button class="live-go" id="live-go" disabled>Сгенерировать</button>
+      </div>
+      <div class="live-status" id="live-status"></div>
+    </div>
+    <div class="demo-grid rv" style="--d:.2s" id="demo-grid">
       <div class="drop" id="drop">
         <input type="file" id="demo-file" accept="video/mp4,video/webm,video/quicktime" multiple hidden>
         <div class="drop-inner">
           <div class="drop-ic">⬆</div>
-          <b>Перетащи видео сюда</b>
+          <b>Перетащи готовый ролик</b>
           <span>или кликни и выбери mp4</span>
-          <span class="drop-note">ролик остаётся на этом компьютере и в файл презентации не сохраняется</span>
+          <span class="drop-note">ролики остаются на этом компьютере и в файл презентации не сохраняются</span>
         </div>
       </div>
     </div>
-    <p class="cap rv" style="--d:.3s">Сгенерировал клиенту ролик в примерочной — тут же показываешь его на большом экране. Подходят видео из <b>webapp/results</b> и любые mp4.</p>
+    <p class="cap rv" style="--d:.3s">Если на этой машине запущена примерочная (<b>webapp</b>, localhost:3000) — фото клиента и причёска превращаются в ролик прямо со слайда. Без неё слайд принимает готовые mp4.</p>
   </section>
 
 </div>
@@ -340,19 +365,23 @@ cmp.addEventListener('pointermove',e=>{if(dragging)drag(e);});
 addEventListener('pointerup',()=>dragging=false);
 loadCmp(0);
 
-// live demo (slide 08): drop in freshly generated videos at pitch time
+// live demo (slide 08): drop in ready mp4s; generate live when the local webapp is up
+const API='http://localhost:3000';
 const demoGrid=document.getElementById('demo-grid'), drop=document.getElementById('drop'), demoFile=document.getElementById('demo-file'),
   demoSlide=document.getElementById('demo-slide');
-function addDemo(file){
-  if(!file||!file.type.startsWith('video/'))return;
-  const url=URL.createObjectURL(file);
+function addDemoCard(src,label){
   const card=document.createElement('div'); card.className='vcard';
   card.innerHTML='<video muted loop playsinline></video><span class="vtag">живое демо</span><span class="vlab"></span><button class="vx" title="Убрать">×</button>';
-  card.querySelector('video').src=url;
-  card.querySelector('.vlab').textContent=file.name.replace(/\.[^.]+$/,'');
-  card.querySelector('.vx').onclick=e=>{e.stopPropagation(); URL.revokeObjectURL(url); card.remove();};
+  const v=card.querySelector('video'); v.src=src;
+  card.querySelector('.vlab').textContent=label;
+  card.querySelector('.vx').onclick=e=>{e.stopPropagation(); if(src.startsWith('blob:'))URL.revokeObjectURL(src); card.remove();};
   demoGrid.insertBefore(card,drop);
-  if(slides[cur]===demoSlide)card.querySelector('video').play().catch(()=>{});
+  if(slides[cur]===demoSlide)v.play().catch(()=>{});
+  return card;
+}
+function addDemo(file){
+  if(!file||!file.type.startsWith('video/'))return;
+  addDemoCard(URL.createObjectURL(file), file.name.replace(/\.[^.]+$/,''));
 }
 drop.onclick=()=>demoFile.click();
 demoFile.onchange=e=>{[...e.target.files].forEach(addDemo); e.target.value='';};
@@ -360,6 +389,50 @@ addEventListener('dragover',e=>{e.preventDefault(); if(slides[cur]===demoSlide)d
 addEventListener('dragleave',()=>drop.classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault(); drop.classList.remove('over');
   if(slides[cur]===demoSlide)[...(e.dataTransfer?.files||[])].forEach(addDemo);});
+
+// live generation panel: appears only when the webapp server responds
+const live=document.getElementById('live'), liveStyles=document.getElementById('live-styles'),
+  livePhoto=document.getElementById('live-photo'), liveFile=document.getElementById('live-file'),
+  liveGo=document.getElementById('live-go'), liveStatus=document.getElementById('live-status');
+let livePhotoFile=null, liveStyle=null, liveStyleLabel='', liveBusy=false;
+function liveUpd(){liveGo.disabled=liveBusy||!livePhotoFile||!liveStyle;}
+fetch(API+'/api/styles',{signal:AbortSignal.timeout(1500)}).then(r=>r.json()).then(styles=>{
+  live.hidden=false;
+  liveStatus.textContent='примерочная на связи · '+API;
+  styles.forEach(s=>{
+    const b=document.createElement('button'); b.className='lstyle'; b.title=s.label;
+    b.innerHTML=s.preview?'<img src="'+API+'/'+s.preview+'" alt="">':s.label;
+    b.onclick=()=>{liveStyle=s.key; liveStyleLabel=s.label;
+      [...liveStyles.children].forEach(x=>x.classList.toggle('on',x===b)); liveUpd();};
+    liveStyles.appendChild(b);
+  });
+}).catch(()=>{});
+livePhoto.onclick=()=>liveFile.click();
+liveFile.onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  livePhotoFile=f;
+  livePhoto.innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="">';
+  liveUpd(); e.target.value='';
+};
+liveGo.onclick=async()=>{
+  if(liveGo.disabled)return;
+  liveBusy=true; liveUpd(); liveGo.textContent='Генерация…';
+  const t0=Date.now();
+  try{
+    liveStatus.textContent='загружаю фото…';
+    const fd=new FormData(); fd.append('photo',livePhotoFile);
+    const up=await(await fetch(API+'/api/upload',{method:'POST',body:fd})).json();
+    if(!up.photo)throw new Error(up.error||'upload failed');
+    liveStatus.textContent='генерация: кадр «после», затем видео… обычно 2–5 минут, слайд можно листать';
+    const r=await fetch(API+'/api/video',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({photo:up.photo,style:liveStyle})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||'generation failed');
+    addDemoCard(API+'/'+data.result,'сейчас · '+liveStyleLabel);
+    liveStatus.textContent='готово за '+Math.round((Date.now()-t0)/1000)+' с';
+  }catch(err){liveStatus.textContent='ошибка: '+err.message;}
+  liveBusy=false; liveGo.textContent='Сгенерировать'; liveUpd();
+};
 
 if(location.hash){const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=N)cur=h-1;}
 slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
