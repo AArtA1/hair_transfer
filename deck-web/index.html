@@ -337,6 +337,8 @@ function go(i){
   bar.style.width=((i+1)/N*100)+'%';
   idx.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b> / '+String(N).padStart(2,'0');
   dotEls.forEach((d,j)=>d.classList.toggle('on',j===i));
+  // slide 08 is interactive: edge click-zones would swallow its controls
+  document.getElementById('nav').style.display = slides[cur].id==='demo-slide' ? 'none' : '';
   location.hash=i+1;
 }
 document.querySelector('#nav .next').onclick=()=>go(cur+1);
